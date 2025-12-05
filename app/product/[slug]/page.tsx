@@ -1,5 +1,7 @@
 import { Container } from '@/components/shared/container';
 import ProductDetails from '@/components/shared/product-details/product-details';
+import { client } from '@/lib/sanity/client';
+import { productBySlugQuery } from '@/lib/sanity/queries';
 
 export interface Product {
   id: string;
@@ -19,49 +21,22 @@ export interface Product {
     name: string;
     value: string;
   }[];
+  slug: string;
 }
 
-export const productDetails: Product = {
-  id: 'high-tops-black',
-  brand: 'Adidas',
-  name: 'Black technical knit fabric high-tops',
-  description: 'Running sneakers with thin elastic laces.',
-  price: 450,
-  currency: '$',
-  rating: 4,
-  images: [
-    {
-      id: 1,
-      src: 'https://images.unsplash.com/photo-1633437143567-87c8ef9aa34f?w=600&h=600&fit=crop',
-      alt: 'Black technical knit fabric high-tops - View 1',
-    },
-    {
-      id: 2,
-      src: 'https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=600&h=600&fit=crop',
-      alt: 'Black technical knit fabric high-tops - View 2',
-    },
-    {
-      id: 3,
-      src: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&h=600&fit=crop',
-      alt: 'Black technical knit fabric high-tops - View 3',
-    },
-    {
-      id: 4,
-      src: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&h=600&fit=crop',
-      alt: 'Black technical knit fabric high-tops - View 4',
-    },
-  ],
-  sizes: [37, 38, 39, 40, 41],
-  colors: [
-    { name: 'White', value: '#FFFFFF' },
-    { name: 'Black', value: '#000000' },
-    { name: 'Gray', value: '#6B7280' },
-  ],
-};
-export function Page({ params }: { params: { slug: string } }) {
+export default async function ProductPage(props: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await props.params;
+
+  const product = await client.fetch(productBySlugQuery, { slug });
+
+  if (!product)
+    return <p className="p-10 text-center text-gray-500">Товар не найден</p>;
+
   return (
     <Container>
-      <ProductDetails product={productDetails} />;
+      <ProductDetails product={product} />
     </Container>
   );
 }

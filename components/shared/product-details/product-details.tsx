@@ -13,6 +13,7 @@ import {
 import { Product } from '@/app/product/[slug]/page';
 
 const ProductDetails = ({ product }: { product: Product }) => {
+  console.log('product', product);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState<number | null>(
     product.sizes[0],
@@ -57,8 +58,9 @@ const ProductDetails = ({ product }: { product: Product }) => {
                 {product.description}
               </p>
               <p className="text-2xl font-bold tracking-tight">
-                {product.currency}
                 {product.price}
+                &nbsp;
+                {product.currency}
               </p>
             </div>
 
@@ -84,7 +86,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
           </div>
 
           {/* Main Image */}
-          <div className="row-span-2 row-start-1 aspect-square lg:col-start-2">
+          <div className="row-span-2 row-start-1 lg:col-start-2 h-[420px] md:h-[520px] lg:h-[600px] overflow-hidden rounded-xl">
             <Carousel setApi={setCarouselApi} className="size-full">
               <CarouselContent>
                 {product.images.map((image) => (
@@ -92,7 +94,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
                     <img
                       src={image.src}
                       alt={image.alt}
-                      className="size-full rounded-lg object-cover"
+                      className="w-full h-full object-cover rounded-lg"
                     />
                   </CarouselItem>
                 ))}
@@ -104,7 +106,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
           <div className="flex flex-col gap-6 lg:gap-10">
             {/* Size Selection */}
             <div className="space-y-2">
-              <h3 className="font-bold">Sizes</h3>
+              <h3 className="font-bold">Размеры</h3>
               <div className="flex flex-wrap gap-3">
                 {product.sizes.map((size) => (
                   <Button
@@ -121,7 +123,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
 
             {/* Color Selection */}
             <div className="space-y-2">
-              <h3 className="font-bold">Color</h3>
+              <h3 className="font-bold">Цвета</h3>
               <div className="flex space-x-3">
                 {product.colors.map((color) => (
                   <Button
@@ -144,7 +146,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
 
             {/* Reviews */}
             <div className="space-y-2">
-              <h3 className="font-bold">Reviews</h3>
+              <h3 className="font-bold">Отзывы</h3>
               <div className="flex space-x-1">
                 {[...Array(5)].map((_, i) => (
                   <Star
@@ -158,9 +160,17 @@ const ProductDetails = ({ product }: { product: Product }) => {
 
             {/* Action Buttons */}
             <div className="flex gap-4">
-              <Button className="flex-1 cursor-pointer rounded-full" size="lg">
-                Add to Cart
-              </Button>
+              <a
+                href={`https://wa.me/996500968094?text=${encodeURIComponent(
+                  `Здравствуйте! Я хочу заказать: ${product.name}.\nЦена: ${product.price} ${product.currency}.\nСсылка на товар: http://localhost:3000/product/${product.slug}`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 cursor-pointer rounded-full bg-green-600 hover:bg-green-700 text-white flex items-center justify-center px-4 py-1.5 text-lg font-medium"
+              >
+                Написать в WhatsApp
+              </a>
+
               <Button
                 variant="outline"
                 size="icon"

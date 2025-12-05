@@ -5,88 +5,22 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-  Search,
-  ArrowRight,
-  Star,
-  TrendingUp,
-  ShoppingBag,
-  Flame,
-} from 'lucide-react';
+import { Search, Star, TrendingUp, ShoppingBag, Flame } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
 } from '@/components/ui/carousel';
-
-interface Product {
-  id: number;
-  name: string;
-  image: string;
-  price: number;
-  rating: number;
-  reviews: number;
-  trending: boolean;
-  discount: string;
-  tag: string;
-}
+import { useRouter } from 'next/navigation';
+import { Product } from '@/types/product';
 
 const storeData = {
-  title: 'Discover Your Perfect Style',
+  title: 'Откройте свой идеальный стиль',
   subtitle:
-    'Explore our curated collection of premium products. Each piece is handpicked for those who appreciate quality and style.',
-  featuredProducts: [
-    {
-      id: 1,
-      name: 'Classic Watch',
-      image:
-        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&dpr=2&q=40',
-      price: 299,
-      rating: 4.9,
-      reviews: 128,
-      trending: true,
-      tag: 'Best Seller',
-    },
-    {
-      id: 2,
-      name: 'Premium Headphones',
-      image:
-        'https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?w=500&q=40',
-      price: 199,
-      rating: 4.8,
-      reviews: 256,
-      trending: true,
-      discount: 'Free Shipping',
-      tag: 'New Arrival',
-    },
-    {
-      id: 3,
-      name: 'Luxury Sunglasses',
-      image:
-        'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500&dpr=2&q=40',
-      price: 159,
-      rating: 4.7,
-      reviews: 189,
-      trending: true,
-      discount: 'Limited Stock',
-      tag: 'Premium',
-    },
-    {
-      id: 4,
-      name: 'Smart Watch Pro',
-      image:
-        'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500&dpr=2&q=40',
-      price: 349,
-      rating: 4.9,
-      reviews: 312,
-      trending: true,
-      discount: 'Early Bird',
-      tag: 'Featured',
-    },
-  ] as Product[],
+    'Каждый образ — это история. Мы создаём уникальную этническую одежду, в которой традиции встречаются с современностью.',
 };
 
-export default function Hero() {
+export default function Hero({ products }: { products: Product[] }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [api, setApi] = useState<{
     selectedScrollSnap: () => number;
@@ -94,12 +28,14 @@ export default function Hero() {
   }>();
   const [currentSlide, setCurrentSlide] = useState(0);
 
+  const router = useRouter();
+
   // Auto-scroll functionality
   useEffect(() => {
     if (!api) return;
 
     const interval = setInterval(() => {
-      const nextSlide = (currentSlide + 1) % storeData.featuredProducts.length;
+      const nextSlide = (currentSlide + 1) % products.length;
       api.scrollTo(nextSlide);
       setCurrentSlide(nextSlide);
     }, 5000);
@@ -114,7 +50,7 @@ export default function Hero() {
           <header className="space-y-8">
             <Badge variant="outline" className="rounded-full px-4 py-2">
               <TrendingUp className="me-1 !size-4" />
-              New Collection 2025
+              Новая коллекция 2025
             </Badge>
 
             <h1 className="text-5xl leading-tight font-bold text-balance md:text-6xl lg:text-7xl">
@@ -128,7 +64,7 @@ export default function Hero() {
             <div className="relative max-w-md">
               <Input
                 type="search"
-                placeholder="Search products..."
+                placeholder="Поиск ..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="h-14 rounded-full pe-4 pl-12 text-lg"
@@ -139,25 +75,19 @@ export default function Hero() {
                 size="lg"
                 className="absolute end-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-full px-6"
               >
-                Search
+                Поиск
               </Button>
             </div>
 
             <div className="flex gap-4">
               <Button
                 size="lg"
-                className="cursor-pointer gap-2 rounded-full px-8"
-              >
-                Shop Now
-                <ArrowRight className="size-4" />
-              </Button>
-              <Button
-                size="lg"
                 variant="outline"
                 className="cursor-pointer gap-2 rounded-full px-8"
+                onClick={() => router.push('/products')}
               >
                 <ShoppingBag className="size-4" />
-                View Catalog
+                Посмотреть товары
               </Button>
             </div>
           </header>
@@ -180,13 +110,13 @@ export default function Hero() {
                 }}
               >
                 <CarouselContent className="h-full">
-                  {storeData.featuredProducts.map((product) => (
-                    <CarouselItem key={product.id} className="h-full">
+                  {products?.map((product) => (
+                    <CarouselItem key={product._id} className="h-full">
                       <Card className="relative size-full overflow-hidden py-4">
                         <CardContent className="px-4">
                           <div className="relative size-full overflow-hidden rounded-md">
                             <img
-                              src={product.image}
+                              src={product.images[0].src}
                               alt={product.name}
                               className="h-[500px] w-full object-cover"
                               loading="lazy"
@@ -197,36 +127,29 @@ export default function Hero() {
                           <div className="text-background-foreground absolute inset-0 flex flex-col justify-end p-8">
                             <div className="relative z-10 max-w-md space-y-4">
                               <Badge className="w-fit rounded-full">
-                                {product.tag}
+                                {product.category.title}
                               </Badge>
                               <h2 className="text-4xl font-bold">
                                 {product.name}
                               </h2>
                               <p className="text-background-foreground/80 text-lg">
-                                Discover the latest in style and comfort with
-                                our premium collection.
+                                {product.description}
                               </p>
                               <div className="flex items-center gap-4 pt-2">
                                 <Button
                                   size="lg"
                                   className="cursor-pointer rounded-full"
+                                  onClick={() =>
+                                    router.push(`/product/${product.slug}`)
+                                  }
                                 >
-                                  Shop Now
+                                  Купить сейчас
                                 </Button>
-                                <div className="text-foreground flex items-center gap-1">
-                                  <Star className="fill-foreground size-5" />
-                                  <span className="font-medium">
-                                    {product.rating}
-                                  </span>
-                                  <span className="text-foreground/80">
-                                    ({product.reviews} reviews)
-                                  </span>
-                                </div>
                               </div>
                             </div>
                           </div>
 
-                          {product.trending && (
+                          {product.isFeatured && (
                             <div className="text-background-foreground bg-foreground/10 dark:bg-background/20 absolute end-8 top-8 flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium backdrop-blur-xs">
                               <Flame className="size-4" /> Trending
                             </div>
@@ -241,7 +164,7 @@ export default function Hero() {
 
             {/* Dots Navigation - Enhanced */}
             <div className="relative mt-8 flex justify-center gap-3">
-              {storeData.featuredProducts.map((_, index) => (
+              {products?.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => {

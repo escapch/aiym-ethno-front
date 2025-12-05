@@ -1,13 +1,16 @@
 import { Container } from '@/components/shared/container';
-import CategoryFilter from '@/components/shared/filter/filter';
 import Products from '@/components/shared/products/products';
-import { FC } from 'react';
+import { client } from '@/lib/sanity/client';
+import { allProductsQuery } from '@/lib/sanity/queries';
 
-export default function Page() {
+export default async function Page() {
+  const products = await client.fetch(allProductsQuery);
+
+  console.log('products', products);
+
   return (
     <Container>
-      <CategoryFilter />
-      <Products />
+      <Products products={products} />
     </Container>
   );
 }
