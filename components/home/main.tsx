@@ -1,9 +1,8 @@
 import Hero from './hero';
 import ProductCategory from '../category/category';
-import PopularProducts from '../popular/popular';
-import Review from '../review/review';
-import Feature from '../feature/feature';
-import FaqBlock from '../faq/faq';
+import PopularProducts from '../shared/popular/popular';
+import Feature from '../shared/feature/feature';
+import FaqBlock from '../shared/faq/faq';
 import { client } from '@/lib/sanity/client';
 import { allCategoriesQuery, getMainProductsQuery } from '@/lib/sanity/queries';
 
@@ -17,7 +16,7 @@ export default async function HomePage() {
       <ProductCategory categories={categories} />
       <PopularProducts />
       <Feature />
-      <Review />
+      {/* <Review /> */}
       <FaqBlock />
     </section>
   );

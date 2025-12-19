@@ -1,4 +1,4 @@
-import { Categories } from '@/components/shared/categories/categories';
+import { Categories } from '@/components/category/categories';
 import { Container } from '@/components/shared/container';
 import { client } from '@/lib/sanity/client';
 import { categoryBySlugQuery } from '@/lib/sanity/queries';

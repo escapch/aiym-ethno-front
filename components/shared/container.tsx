@@ -10,7 +10,12 @@ export const Container: React.FC<React.PropsWithChildren<Props>> = ({
   children,
 }) => {
   return (
-    <div className={cn('sm:mx-auto max-w-7xl my-4 mx-1', className)}>
+    <div
+      className={cn(
+        'sm:mx-auto max-w-7xl my-2 mx-1 px-2 sm:px-6 lg:px-8',
+        className,
+      )}
+    >
       {children}
     </div>
   );

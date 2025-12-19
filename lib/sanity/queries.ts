@@ -16,6 +16,7 @@ export const allProductsQuery = groq`
     isNew,
     gender,
     category->{
+      _id,
       title,
       "slug": slug.current
     }
@@ -98,5 +99,14 @@ export const getMainProductsQuery = groq`
       title,
       "slug": slug.current
     }
+  }
+`;
+
+// Все категории (для фильтра или меню)
+export const CategoriesListQuery = groq`
+  *[_type == "category"]{
+    _id,
+    title,
+    "slug": slug.current,
   }
 `;

@@ -2,7 +2,7 @@ import { FC } from 'react';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Container } from '../container';
+import { Container } from '../../shared/container';
 import logo from '@/lib/assets/aiym_ethno_logo.svg';
 import {
   Mail,

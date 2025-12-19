@@ -18,7 +18,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
   const [selectedSize, setSelectedSize] = useState<number | null>(
     product.sizes[0],
   );
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || []);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
 
@@ -125,7 +125,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
             <div className="space-y-2">
               <h3 className="font-bold">Цвета</h3>
               <div className="flex space-x-3">
-                {product.colors.map((color) => (
+                {product.colors?.map((color) => (
                   <Button
                     key={color.name}
                     onClick={() => setSelectedColor(color)}

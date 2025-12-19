@@ -1,5 +1,5 @@
 import { Container } from '@/components/shared/container';
-import ProductDetails from '@/components/shared/product-details/product-details';
+import ProductDetails from '@/components/product/product-details';
 import { client } from '@/lib/sanity/client';
 import { productBySlugQuery } from '@/lib/sanity/queries';
 

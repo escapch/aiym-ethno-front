@@ -1,5 +1,5 @@
 import { Container } from '@/components/shared/container';
-import Products from '@/components/shared/products/products';
+import Products from '@/components/product/products';
 import { client } from '@/lib/sanity/client';
 import { allProductsQuery } from '@/lib/sanity/queries';
 
@@ -10,6 +10,7 @@ export default async function Page() {
 
   return (
     <Container>
+      
       <Products products={products} />
     </Container>
   );
