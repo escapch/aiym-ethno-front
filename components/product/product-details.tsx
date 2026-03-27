@@ -122,27 +122,29 @@ const ProductDetails = ({ product }: { product: Product }) => {
             </div>
 
             {/* Color Selection */}
-            <div className="space-y-2">
-              <h3 className="font-bold">Цвета</h3>
-              <div className="flex space-x-3">
-                {product.colors?.map((color) => (
-                  <Button
-                    key={color.name}
-                    onClick={() => setSelectedColor(color)}
-                    className={cn(
-                      'ring-offset-background size-8 cursor-pointer rounded-full ring-offset-2 transition-all',
-                      selectedColor.name === color.name &&
-                        'ring-foreground ring-2',
-                      selectedColor.name !== color.name &&
-                        ['Black', 'White'].includes(color.name) &&
-                        'outline-muted outline-solid',
-                    )}
-                    style={{ backgroundColor: color.value }}
-                    aria-label={`Select ${color.name} color`}
-                  />
-                ))}
+            {product.colors?.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="font-bold">Цвета</h3>
+                <div className="flex space-x-3">
+                  {product.colors?.map((color) => (
+                    <Button
+                      key={color.name}
+                      onClick={() => setSelectedColor(color)}
+                      className={cn(
+                        'ring-offset-background size-8 cursor-pointer rounded-full ring-offset-2 transition-all',
+                        selectedColor.name === color.name &&
+                          'ring-foreground ring-2',
+                        selectedColor.name !== color.name &&
+                          ['Black', 'White'].includes(color.name) &&
+                          'outline-muted outline-solid',
+                      )}
+                      style={{ backgroundColor: color.value }}
+                      aria-label={`Select ${color.name} color`}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Reviews */}
             <div className="space-y-2">

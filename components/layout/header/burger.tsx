@@ -57,14 +57,14 @@ export function Burger() {
         {/* Footer actions */}
         <div className="mt-auto px-8 pb-10 flex flex-col gap-4 text-sm">
           <Link
-            href="https://wa.me/996XXXXXXXX"
+            href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER}`}
             target="_blank"
             className="uppercase tracking-wide hover:opacity-70"
           >
             WhatsApp
           </Link>
           <Link
-            href="https://instagram.com/yourbrand"
+            href={process.env.NEXT_PUBLIC_INSTAGRAM_URL || '#'}
             target="_blank"
             className="uppercase tracking-wide hover:opacity-70"
           >
