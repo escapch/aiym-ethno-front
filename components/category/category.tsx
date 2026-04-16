@@ -1,90 +1,67 @@
 'use client';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ArrowRight, ShoppingBag } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Category } from '@/types/category';
 import { useRouter } from 'next/navigation';
 
-interface productCategoryProps {
+interface ProductCategoryProps {
   categories: Category[];
 }
 
-export default function ProductCategory({ categories }: productCategoryProps) {
+export default function ProductCategory({ categories }: ProductCategoryProps) {
   const router = useRouter();
 
-  return (
-    <section className="py-12">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-12 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-balance">
-            Популярные категории продуктов
-          </h2>
-          <p className="text-muted-foreground mt-4 text-lg">
-            Исследуйте наши тщательно отобранные категории, чтобы найти
-            идеальные этнические наряды, отражающие ваше уникальное наследие и
-            стиль.
-          </p>
-        </div>
+  if (!categories || categories.length === 0) return null;
 
-        {/* Categories Grid */}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {categories?.map((category) => (
-            <Card
-              key={category._id}
-              className="group cursor-pointer overflow-hidden py-0 transition-all duration-500 hover:shadow-lg"
-            >
-              <div className="relative aspect-[5/4] overflow-hidden">
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-16 md:px-6 lg:px-8">
+      {/* Header */}
+      <div className="mb-10 text-center">
+        <h2 className="text-2xl font-light uppercase tracking-wide text-neutral-900 md:text-3xl">
+          Категории
+        </h2>
+        <p className="mt-2 text-sm text-neutral-400">
+          Исследуйте наши коллекции
+        </p>
+      </div>
+
+      {/* Categories Grid */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {categories?.map((category) => (
+          <div
+            key={category._id}
+            className="group relative cursor-pointer overflow-hidden rounded-3xl shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-900/10"
+            onClick={() => router.push(`/category/${category.slug}`)}
+          >
+            <div className="aspect-[4/5] overflow-hidden bg-stone-100">
+              {category.images?.[0]?.src && (
                 <img
                   src={category.images[0].src}
-                  alt={category.images[0].alt}
-                  className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  alt={category.images[0].alt || category.title}
+                  className="size-full object-cover transition-transform duration-1000 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+              )}
+            </div>
 
-                {/* Trending Badge */}
-                {category.trending && (
-                  <Badge className="absolute top-4 left-4">Trending</Badge>
-                )}
+            {/* Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/20 to-transparent" />
 
-                {/* Category Info Overlay */}
-                <div className="absolute right-0 bottom-0 left-0 p-6 text-white">
-                  <h3 className="mb-1 text-xl font-bold">{category.title}</h3>
-                  <p className="mb-3 text-sm text-white/90">
-                    {category.description}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    {/* <span className="text-sm">
-                      {category.itemCount.toLocaleString()} items
-                    </span> */}
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="cursor-pointer border-white/30 bg-white/20 text-white backdrop-blur-sm hover:bg-white/30"
-                      onClick={() => router.push(`/product/${category.slug}`)}
-                    >
-                      Перейти
-                      <ArrowRight className="ms-2 size-4" />
-                    </Button>
-                  </div>
-                </div>
+            {/* Category Info */}
+            <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+              <h3 className="text-xl font-light uppercase tracking-wide text-white md:text-2xl">
+                {category.title}
+              </h3>
+              {category.description && (
+                <p className="mt-2 text-sm text-stone-200/80 line-clamp-2 leading-relaxed">
+                  {category.description}
+                </p>
+              )}
+              <div className="mt-4 flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-white backdrop-blur-md transition-all group-hover:bg-white group-hover:text-stone-900">
+                Смотреть
+                <ArrowRight className="size-3" />
               </div>
-            </Card>
-          ))}
-        </div>
-
-        {/* Call to Action */}
-        <div className="mt-12 text-center">
-          <Button
-            size="lg"
-            className="cursor-pointer gap-2"
-            onClick={() => router.push(`/categories`)}
-          >
-            <ShoppingBag className="size-5" />
-            Посмотреть все категории
-          </Button>
-        </div>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

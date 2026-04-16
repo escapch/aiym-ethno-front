@@ -102,6 +102,45 @@ export const getMainProductsQuery = groq`
   }
 `;
 
+// Товары по slug категории
+export const productsByCategorySlugQuery = groq`
+  *[_type == "product" && category->slug.current == $slug] | order(_createdAt desc) {
+    _id,
+    "name": title,
+    price,
+    discountPrice,
+    "slug": slug.current,
+    "images": images[]{
+      "id": _key,
+      "src": asset->url,
+      "alt": coalesce(alt, title)
+    },
+    description,
+    isAvailable,
+    isNew,
+    gender,
+    category->{
+      title,
+      "slug": slug.current
+    }
+  }
+`;
+
+// Категория с её товарами
+export const categoryWithProductsQuery = groq`
+  *[_type == "category" && slug.current == $slug][0]{
+    _id,
+    title,
+    description,
+    "slug": slug.current,
+    "images": images[]{
+      "id": _key,
+      "src": asset->url,
+      "alt": coalesce(alt, title)
+    },
+  }
+`;
+
 // Все категории (для фильтра или меню)
 export const CategoriesListQuery = groq`
   *[_type == "category"]{

@@ -1,57 +1,103 @@
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { FC } from 'react';
 import Link from 'next/link';
-import { Service } from './products';
-interface ProductCardProps {
-  product: Service;
+import { Badge } from '@/components/ui/badge';
+
+interface ProductCardProduct {
+  _id: string;
+  name?: string;
+  title?: string;
+  slug: string;
+  price: number;
+  discountPrice?: number;
+  images?: { id?: string; src: string; alt?: string }[] | string[];
+  isNew?: boolean;
+  category?: { title: string; slug: string };
 }
 
-export const ProductCard: FC<ProductCardProps> = ({ product }) => {
+interface ProductCardProps {
+  product: ProductCardProduct;
+}
+
+export const ProductCard = ({ product }: ProductCardProps) => {
+  const displayName = product.name || product.title || '';
+
+  const firstImage =
+    typeof product.images?.[0] === 'string'
+      ? (product.images[0] as string)
+      : (product.images?.[0] as { src: string })?.src;
+
+  const secondImage =
+    typeof product.images?.[1] === 'string'
+      ? (product.images[1] as string)
+      : (product.images?.[1] as { src: string })?.src;
+
   return (
-    <Card
-      key={product._id}
-      className="flex flex-col gap-4 overflow-hidden rounded-lg py-4 shadow-none transition-shadow duration-300 hover:shadow-md"
+    <Link
+      href={`/product/${product.slug}`}
+      className="group block overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:shadow-md"
     >
-      <CardContent className="flex flex-1 flex-col gap-4 px-4">
-        {/* Image container - Heart button removed */}
-        <div className="aspect-square overflow-hidden">
+      {/* Image */}
+      <div className="relative aspect-[3/4] overflow-hidden rounded-t-2xl bg-stone-100">
+        {firstImage && (
           <img
-            src={product.images?.[0]}
-            alt={product.title}
-            className="size-full rounded-md object-contain"
+            src={firstImage}
+            alt={displayName}
+            className={`size-full object-cover transition-all duration-700 group-hover:scale-105 ${
+              secondImage ? 'group-hover:opacity-0' : ''
+            }`}
             loading="lazy"
-            width={400}
-            height={400}
           />
-        </div>
+        )}
+        {secondImage && (
+          <img
+            src={secondImage}
+            alt={`${displayName} — вид 2`}
+            className="absolute inset-0 size-full object-cover opacity-0 transition-all duration-700 group-hover:scale-105 group-hover:opacity-100"
+            loading="lazy"
+          />
+        )}
 
-        <div className="flex flex-1 flex-col">
-          <h3 className="mb-1 font-medium text-balance">{product.title}</h3>
-          <div className="mt-auto flex items-baseline gap-2">
-            {product.discountPrice ? (
-              <>
-                <p className="font-semibold">{product.discountPrice} тг</p>
-                <p className="text-muted-foreground text-sm line-through md:text-base xl:text-sm 2xl:text-base">
-                  {product.price} тг
-                </p>
-              </>
-            ) : (
-              <p className="font-semibold">{product.price} тг</p>
-            )}
-          </div>
+        {/* Badges */}
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+          {product.isNew && (
+            <Badge className="rounded-full bg-amber-800 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white shadow-sm hover:bg-amber-800">
+              Новинка
+            </Badge>
+          )}
+          {product.discountPrice && (
+            <Badge className="rounded-full bg-rose-600 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white shadow-sm hover:bg-rose-600">
+              Скидка
+            </Badge>
+          )}
         </div>
-      </CardContent>
+      </div>
 
-      <CardFooter className="px-3 md:px-4">
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full cursor-pointer text-sm"
-        >
-          <Link href={`/product/${product.slug}`}>Перейти к товару</Link>
-        </Button>
-      </CardFooter>
-    </Card>
+      {/* Info */}
+      <div className="p-3 md:p-4">
+        {product.category?.title && (
+          <p className="mb-0.5 text-[10px] font-medium uppercase tracking-widest text-stone-400">
+            {product.category.title}
+          </p>
+        )}
+        <h3 className="text-sm font-medium leading-snug text-stone-800 line-clamp-1">
+          {displayName}
+        </h3>
+        <div className="mt-1.5 flex items-baseline gap-2">
+          {product.discountPrice ? (
+            <>
+              <span className="text-sm font-semibold text-rose-600">
+                {product.discountPrice.toLocaleString()} ₸
+              </span>
+              <span className="text-xs text-stone-400 line-through">
+                {product.price.toLocaleString()} ₸
+              </span>
+            </>
+          ) : (
+            <span className="text-sm font-semibold text-stone-900">
+              {product.price?.toLocaleString()} ₸
+            </span>
+          )}
+        </div>
+      </div>
+    </Link>
   );
 };

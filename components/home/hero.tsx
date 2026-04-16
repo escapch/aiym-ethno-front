@@ -1,11 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
-import { Search, Star, TrendingUp, ShoppingBag, Flame } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -13,24 +8,16 @@ import {
 } from '@/components/ui/carousel';
 import { useRouter } from 'next/navigation';
 import { Product } from '@/types/product';
-
-const storeData = {
-  title: 'Откройте свой идеальный стиль',
-  subtitle:
-    'Каждый образ — это история. Мы создаём уникальную этническую одежду, в которой традиции встречаются с современностью.',
-};
+import { ArrowRight } from 'lucide-react';
 
 export default function Hero({ products }: { products: Product[] }) {
-  const [searchQuery, setSearchQuery] = useState('');
   const [api, setApi] = useState<{
     selectedScrollSnap: () => number;
     scrollTo: (index: number) => void;
   }>();
   const [currentSlide, setCurrentSlide] = useState(0);
-
   const router = useRouter();
 
-  // Auto-scroll functionality
   useEffect(() => {
     if (!api) return;
 
@@ -41,150 +28,87 @@ export default function Hero({ products }: { products: Product[] }) {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [api, currentSlide]);
+  }, [api, currentSlide, products.length]);
 
   return (
-    <section className="from-background to-accent/20 relative bg-linear-to-b">
-      <div className="relative container mx-auto p-4 md:p-8 lg:p-12 ">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-          <header className="space-y-8">
-            <Badge variant="outline" className="rounded-full px-4 py-2">
-              <TrendingUp className="me-1 !size-4" />
-              Новая коллекция 2025
-            </Badge>
+    <section className="px-4 pt-4 md:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl">
+        <div className="relative h-[65vh] w-full md:h-[80vh]">
+          <Carousel
+            className="size-full"
+            setApi={setApi}
+            opts={{
+              align: 'start',
+              loop: true,
+              duration: 30,
+            }}
+            onSelect={() => {
+              if (api) {
+                setCurrentSlide(api.selectedScrollSnap());
+              }
+            }}
+          >
+            <CarouselContent className="h-full">
+              {products?.map((product) => (
+                <CarouselItem key={product._id} className="h-full">
+                  <div className="relative size-full">
+                    <img
+                      src={product.images[0]?.src}
+                      alt={product.name}
+                      className="size-full object-cover"
+                    />
 
-            <h1 className="text-5xl leading-tight font-bold text-balance md:text-6xl lg:text-7xl">
-              {storeData.title}
-            </h1>
+                    {/* Gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/5" />
 
-            <p className="text-muted-foreground max-w-lg text-xl text-balance">
-              {storeData.subtitle}
-            </p>
-
-            <div className="relative max-w-md">
-              <Input
-                type="search"
-                placeholder="Поиск ..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-14 rounded-full pe-4 pl-12 text-lg"
-                aria-label="Search products"
-              />
-              <Search className="text-muted-foreground absolute start-4 top-1/2 size-5 -translate-y-1/2" />
-              <Button
-                size="lg"
-                className="absolute end-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-full px-6"
-              >
-                Поиск
-              </Button>
-            </div>
-
-            <div className="flex gap-4">
-              <Button
-                size="lg"
-                variant="outline"
-                className="cursor-pointer gap-2 rounded-full px-8"
-                onClick={() => router.push('/products')}
-              >
-                <ShoppingBag className="size-4" />
-                Посмотреть товары
-              </Button>
-            </div>
-          </header>
-
-          <div className="flex flex-col gap-4">
-            <div className="relative h-[500px] w-full border-0">
-              <Carousel
-                className="group size-full"
-                setApi={setApi}
-                opts={{
-                  align: 'start',
-                  loop: true,
-                  duration: 20,
-                  skipSnaps: true,
-                }}
-                onSelect={() => {
-                  if (api) {
-                    setCurrentSlide(api.selectedScrollSnap());
-                  }
-                }}
-              >
-                <CarouselContent className="h-full">
-                  {products?.map((product) => (
-                    <CarouselItem key={product._id} className="h-full">
-                      <Card className="relative size-full overflow-hidden py-4">
-                        <CardContent className="px-4">
-                          <div className="relative size-full overflow-hidden rounded-md">
-                            <img
-                              src={product.images[0].src}
-                              alt={product.name}
-                              className="h-[500px] w-full object-cover"
-                              loading="lazy"
-                            />
-                          </div>
-                          <div className="from-background/90 via-background/30 absolute inset-0 bg-linear-to-t to-transparent" />
-
-                          <div className="text-background-foreground absolute inset-0 flex flex-col justify-end p-8">
-                            <div className="relative z-10 max-w-md space-y-4">
-                              <Badge className="w-fit rounded-full">
-                                {product.category.title}
-                              </Badge>
-                              <h2 className="text-4xl font-bold">
-                                {product.name}
-                              </h2>
-                              <p className="text-background-foreground/80 text-lg">
-                                {product.description}
-                              </p>
-                              <div className="flex items-center gap-4 pt-2">
-                                <Button
-                                  size="lg"
-                                  className="cursor-pointer rounded-full"
-                                  onClick={() =>
-                                    router.push(`/product/${product.slug}`)
-                                  }
-                                >
-                                  Купить сейчас
-                                </Button>
-                              </div>
-                            </div>
-                          </div>
-
-                          {product.isFeatured && (
-                            <div className="text-background-foreground bg-foreground/10 dark:bg-background/20 absolute end-8 top-8 flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium backdrop-blur-xs">
-                              <Flame className="size-4" /> Trending
-                            </div>
-                          )}
-                        </CardContent>
-                      </Card>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-              </Carousel>
-            </div>
-
-            {/* Dots Navigation - Enhanced */}
-            <div className="relative mt-8 flex justify-center gap-3">
-              {products?.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => {
-                    api?.scrollTo(index);
-                    setCurrentSlide(index);
-                  }}
-                  className={`relative size-3 rounded-full transition-all ${
-                    currentSlide === index
-                      ? 'bg-primary'
-                      : 'bg-foreground/20 hover:bg-foreground/40'
-                  }`}
-                  aria-label={`Go to slide ${index + 1}`}
-                  aria-current={currentSlide === index ? 'step' : undefined}
-                >
-                  {currentSlide === index && (
-                    <span className="absolute inset-0 m-auto rounded-full" />
-                  )}
-                </button>
+                    {/* Content */}
+                    <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-10 lg:p-14">
+                      <div className="max-w-lg space-y-3">
+                        {product.category?.title && (
+                          <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-amber-300">
+                            {product.category.title}
+                          </p>
+                        )}
+                        <h2 className="text-3xl font-light tracking-tight text-white md:text-4xl lg:text-5xl">
+                          {product.name}
+                        </h2>
+                        {product.description && (
+                          <p className="max-w-md text-sm leading-relaxed text-white/70 line-clamp-2">
+                            {product.description}
+                          </p>
+                        )}
+                        <button
+                          className="group mt-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-7 py-3 text-xs font-medium uppercase tracking-[0.15em] text-white backdrop-blur-sm transition-all hover:bg-white hover:text-stone-900"
+                          onClick={() => router.push(`/product/${product.slug}`)}
+                        >
+                          Подробнее
+                          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </CarouselItem>
               ))}
-            </div>
+            </CarouselContent>
+          </Carousel>
+
+          {/* Slide indicators */}
+          <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2.5">
+            {products?.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => {
+                  api?.scrollTo(index);
+                  setCurrentSlide(index);
+                }}
+                className={`rounded-full transition-all duration-500 ${
+                  currentSlide === index
+                    ? 'h-2.5 w-8 bg-white'
+                    : 'size-2.5 bg-white/40 hover:bg-white/60'
+                }`}
+                aria-label={`Слайд ${index + 1}`}
+              />
+            ))}
           </div>
         </div>
       </div>
